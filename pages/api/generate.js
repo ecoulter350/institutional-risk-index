@@ -162,7 +162,8 @@ Generate a brief with exactly these four sections:
       },
       body: JSON.stringify({
         model: 'claude-sonnet-5-5',
-        max_tokens: 1200,
+        max_tokens: 8000,
+        output_config:{ effort: 'medium' },
         system: systemPrompt,
         messages: [{ role: 'user', content: prompt }],
       }),
@@ -173,11 +174,19 @@ Generate a brief with exactly these four sections:
       console.error('Anthropic API error:', err)
       return res.status(500).json({ error: 'API request failed' })
     }
+const data = await response.json()
+const text = (data.content || [])
+  .filter(block => block.type === 'text')
+  .map(block => block.text)
+  .join('')
+  .trim()
 
-    const data = await response.json()
-    const text = data.content?.[0]?.text || ''
+if (!text) {
+  console.error('Empty brief. stop_reason:', data.stop_reason)
+  return res.status(500).json({ error: `No brief text returned (stop_reason: ${data.stop_reason})` })
+}
 
-    return res.status(200).json({ brief: text })
+return res.status(200).json({ brief: text })
   } catch (error) {
     console.error('Error calling Anthropic:', error)
     return res.status(500).json({ error: 'Failed to generate brief' })
