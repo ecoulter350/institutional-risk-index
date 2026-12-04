@@ -163,7 +163,6 @@ Generate a brief with exactly these four sections:
       body: JSON.stringify({
         model: 'claude-sonnet-5-5',
         max_tokens: 8000,
-        output_config:{ effort: 'medium' },
         system: systemPrompt,
         messages: [{ role: 'user', content: prompt }],
       }),
